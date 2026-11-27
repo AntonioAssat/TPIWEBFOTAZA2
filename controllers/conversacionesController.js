@@ -105,7 +105,7 @@ export const showChat = async (req, res) => {
                             ],
 
                             order: [
-                                ["createdAt", "ASC"]
+                                ["fecha", "ASC"]
                             ]
                         }
                     ]
@@ -114,7 +114,7 @@ export const showChat = async (req, res) => {
 
         if (!conversacion) {
 
-            res.status(404).render("pages/error",{
+            return res.status(404).render("pages/error",{
             codigo: "404",
             mensaje:"Error al encontrar conversacion",
             descripcion:"Intentá nuevamente más tarde."
@@ -147,8 +147,7 @@ export const showChat = async (req, res) => {
 };
 // Enviar mensajes
 
-export const enviarMensaje =
-async (req, res) => {
+export const enviarMensaje = async (req, res) => {
 
     const conversacionId =req.params.id;
 
@@ -161,7 +160,7 @@ async (req, res) => {
 
             if (!conversacion) {
 
-                res.status(404).render("pages/error",{
+                return res.status(404).render("pages/error",{
                 codigo: "404",
                 mensaje:"conversacion no encontrada",
                 descripcion:"Intentá nuevamente más tarde."

@@ -7,6 +7,10 @@ Mensaje.init({
     texto: {
         type: DataTypes.TEXT,
         allowNull: false
+    },
+    fecha: {
+        type: DataTypes.DATE,
+        defaultValue: DataTypes.NOW
     }
 }, {
     sequelize,
