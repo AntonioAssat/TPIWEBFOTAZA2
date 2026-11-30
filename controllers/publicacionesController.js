@@ -355,11 +355,13 @@ export const showPosts = async (req, res) => {
         }
 
         // promedio total de publicación
+        // Criterio definido para la home:
+        // - Bien valorada: promedio >= 4
+        // - Cantidad considerable: 3 o más votos
 
         publicacionesFiltradas.forEach(pub => {
 
             let suma = 0;
-
             let cantidad = 0;
 
             pub.Imagens.forEach(img => {
@@ -837,8 +839,7 @@ export const addDenuncia = async (req, res) => {
     }
 };
 //mostrar feed de seguidos
-export const showFeedSeguidos =
-async (req, res) => {
+export const showFeedSeguidos = async (req, res) => {
 
     const usuarioId = req.session.usuario.id;
 
@@ -912,11 +913,12 @@ async (req, res) => {
                 order: [["fecha", "DESC"]]
             });
 
-        // PROMEDIOS
+        // PREPARAR DATOS PARA LA VISTA
         publicaciones.forEach(pub => {
 
             pub.Imagens.forEach(img => {
 
+                // PROMEDIO DE VALORACIONES
                 if (
                     img.Valoracions &&
                     img.Valoracions.length > 0
@@ -924,10 +926,7 @@ async (req, res) => {
 
                     const suma =
                         img.Valoracions.reduce(
-
-                            (acc, v) =>
-                                acc + v.valor,
-
+                            (acc, v) => acc + v.valor,
                             0
                         );
 
@@ -1325,8 +1324,7 @@ export const deletePost = async (req, res) => {
 };
 
 //editar post
-export const showEditPost =
-async (req, res) => {
+export const showEditPost = async (req, res) => {
 
     const publicacionId = req.params.id;
 
