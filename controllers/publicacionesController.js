@@ -163,33 +163,35 @@ export const showPosts = async (req, res) => {
 
         const publicaciones = await Publicacion.findAll({
 
-                where: search ? {
+                where: {
+                    estado: "activa",
 
-                    [Op.or]: [
+                    ...(search ? {
+                        [Op.or]: [
 
-                        {
-                            titulo: {
-                                [Op.iLike]:
-                                    `%${search}%`
+                            {
+                                titulo: {
+                                    [Op.iLike]:
+                                        `%${search}%`
+                                }
+                            },
+
+                            {
+                                '$Tags.nombre$': {
+                                    [Op.iLike]:
+                                        `%${search}%`
+                                }
+                            },
+
+                            {
+                                '$User.username$': {
+                                    [Op.iLike]:
+                                        `%${search}%`
+                                }
                             }
-                        },
-
-                        {
-                            '$Tags.nombre$': {
-                                [Op.iLike]:
-                                    `%${search}%`
-                            }
-                        },
-
-                        {
-                            '$User.username$': {
-                                [Op.iLike]:
-                                    `%${search}%`
-                            }
-                        }
-                    ]
-                }
-                : undefined,
+                        ]
+                    } : {})
+                },
 
                 include: [
 
