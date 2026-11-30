@@ -368,14 +368,90 @@ export const showPosts = async (req, res) => {
                         suma += v.valor;
                         cantidad++;
                     });
+
                 }
+
             });
 
-            pub.promedioPublicacion = cantidad > 0 ? suma / cantidad : 0; 
+            pub.promedioPublicacion =
+                cantidad > 0 ? suma / cantidad : 0;
+
+            pub.cantidadValoraciones = cantidad;
+
+            pub.esPublicacionDestacada =
+                pub.promedioPublicacion >= 4 &&
+                pub.cantidadValoraciones >= 3;
         });
 
-        if (orden == "valoradas") {
-            publicacionesFiltradas.sort((a, b) => b.promedioPublicacion - a.promedioPublicacion);
+
+        // HOME:
+        // ORDENAR PUBLICACIONES
+
+        // MÁS RECIENTES
+        // Solamente se tiene en cuenta la fecha.
+        // La publicación más nueva aparece primero.
+
+        if (orden === "recientes") {
+
+            publicacionesFiltradas.sort((a, b) => {
+
+                return new Date(b.fecha) - new Date(a.fecha);
+
+            });
+
+        }
+
+
+        // MÁS VALORADAS
+        // Primero se prioriza el promedio de valoración.
+        // Si tienen el mismo promedio, gana la que tenga
+        // mayor cantidad de valoraciones.
+        // Si también empatan, gana la más reciente.
+
+        if (orden === "valoradas") {
+
+            publicacionesFiltradas.sort((a, b) => {
+
+                const puntajeA =
+                    a.promedioPublicacion *
+                    a.cantidadValoraciones;
+
+                const puntajeB =
+                    b.promedioPublicacion *
+                    b.cantidadValoraciones;
+
+                // Mayor puntaje primero
+                if (puntajeB !== puntajeA) {
+                    return puntajeB - puntajeA;
+                }
+
+                // Si empatan, mayor promedio primero
+                if (
+                    b.promedioPublicacion !==
+                    a.promedioPublicacion
+                ) {
+                    return (
+                        b.promedioPublicacion -
+                        a.promedioPublicacion
+                    );
+                }
+
+                // Si también empatan, más votos primero
+                if (
+                    b.cantidadValoraciones !==
+                    a.cantidadValoraciones
+                ) {
+                    return (
+                        b.cantidadValoraciones -
+                        a.cantidadValoraciones
+                    );
+                }
+
+                // Último desempate: más reciente
+                return new Date(b.fecha) - new Date(a.fecha);
+
+            });
+
         }
         
         res.render("pages/posts", {
