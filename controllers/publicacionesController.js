@@ -941,6 +941,62 @@ async (req, res) => {
 
                     img.promedio = 0;
                 }
+
+                // DATOS NECESARIOS PARA POSTS.PUG
+                img.tieneValoraciones =
+                    img.Valoracions &&
+                    img.Valoracions.length > 0;
+
+                img.tieneComentarios =
+                    img.Comentarios &&
+                    img.Comentarios.length > 0;
+
+                img.estaEnRevision =
+                    img.estado == "en_revision";
+
+                img.esCopyright =
+                    img.licencia == "copyright";
+
+                img.esAutor =
+                    req.session.usuario &&
+                    pub.User &&
+                    req.session.usuario.id ==
+                    pub.User.id;
+
+                img.puedeCerrarComentarios =
+                    img.esAutor &&
+                    !img.comentarios_cerrados;
+
+                img.puedeAbrirComentarios =
+                    img.esAutor &&
+                    img.comentarios_cerrados;
+
+                img.usuarioLogueado =
+                    !!req.session.usuario;
+
+                img.puedeDenunciarImagen =
+                    img.usuarioLogueado &&
+                    !img.esAutor;
+
+                img.puedeValorar =
+                    req.session.usuario &&
+                    req.session.usuario.id !==
+                    pub.usuario_id;
+
+                img.puedeComentar =
+                    !img.comentarios_cerrados;
+
+                // DATOS DE LOS COMENTARIOS
+                if (img.Comentarios) {
+
+                    img.Comentarios.forEach(c => {
+
+                        c.puedeDenunciar =
+                            req.session.usuario &&
+                            req.session.usuario.id !==
+                            c.usuario_id;
+                    });
+                }
             });
         });
 
