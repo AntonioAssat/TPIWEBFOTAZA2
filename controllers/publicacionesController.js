@@ -500,7 +500,7 @@ export const addComment = async (req, res) => {
 
         if (!imagen) {
 
-            res.status(404).render("pages/error",{
+            return res.status(404).render("pages/error",{
                 codigo: "404",
                 mensaje:"Imagen no encontrada",
                 descripcion:"La imagen no existe."
@@ -568,7 +568,7 @@ export const closeComments = async (req, res) => {
 
         if (!imagen) {
 
-            res.status(404).render("pages/error",{
+            return res.status(404).render("pages/error",{
                 codigo: "404",
                 mensaje:"Imagen no encontrada",
                 descripcion:"La imagen no existe."
@@ -598,7 +598,7 @@ export const closeComments = async (req, res) => {
 
         console.error(error);
 
-        res.status(500).render("pages/error",{
+        return res.status(500).render("pages/error",{
         codigo: "500",
         mensaje:"Error al cerrar comentario",
         descripcion:"Intentá nuevamente más tarde."
@@ -616,7 +616,7 @@ export const openComments = async (req, res) => {
         const imagen =await Imagen.findByPk(imagenId);
 
         if (!imagen) {
-            res.status(404).render("pages/error",{
+            return res.status(404).render("pages/error",{
                 codigo: "404",
                 mensaje:"Publicación no encontrada",
                 descripcion:"La publicación no existe."
@@ -640,7 +640,7 @@ export const openComments = async (req, res) => {
     } catch (error) {
 
         console.error(error);
-        res.status(500).render("pages/error",{
+        return res.status(500).render("pages/error",{
         codigo: "500",
         mensaje:"Error al abrir comentarios",
         descripcion:"Intentá nuevamente más tarde."
@@ -665,7 +665,7 @@ export const addRating = async (req, res) => {
 
         if (!imagen) {
 
-            res.status(404).render("pages/error",{
+            return res.status(404).render("pages/error",{
                 codigo: "404",
                 mensaje: "Imagen no encontrada",
                 descripcion:"La publicación no existe."
@@ -736,7 +736,7 @@ export const addRating = async (req, res) => {
     } catch (error) {
 
         console.error(error);
-        res.status(500).render("pages/error",{
+        return res.status(500).render("pages/error",{
             codigo: "500",
             mensaje:"Error al valorizar",
             descripcion:"Intentá nuevamente más tarde."
@@ -992,7 +992,7 @@ export const marcarInteres = async (req, res) => {
         );
 
         if (!imagen) {
-            res.status(404).render("pages/error",{
+            return res.status(404).render("pages/error",{
             codigo: "404",
             mensaje:"Imagen no encontrada",
             descripcion:"La imagen no existe."
@@ -1068,7 +1068,7 @@ export const marcarInteres = async (req, res) => {
     } catch (error) {
 
         console.error(error);
-        res.status(500).render("pages/error",{
+        return res.status(500).render("pages/error",{
             codigo: "500",
             mensaje:"Error al marcar interes",
             descripcion:"Intentá nuevamente más tarde."
