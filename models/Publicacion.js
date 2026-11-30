@@ -26,6 +26,10 @@ Publicacion.init(
         fecha: {
             type: DataTypes.DATE,
             defaultValue:DataTypes.NOW,
+        },
+        estado: {
+            type: DataTypes.STRING,
+            defaultValue: "activa",
         }
 
     },

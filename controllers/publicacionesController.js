@@ -709,22 +709,23 @@ export const addDenuncia = async (req, res) => {
             req.session.mensaje = "Imagen no encontrada";
             return res.redirect("/publicaciones");
         }
+
+        const publicacion = await Publicacion.findByPk(imagen.publicacion_id);
+
+        if (!publicacion) {
+            req.session.mensaje = "Publicación no encontrada";
+            return res.redirect("/publicaciones");
+        }
+
         if (imagen.estado === "en_revision") {
             req.session.mensaje = "Esta imagen ya está en revisión";
             return res.redirect("/publicaciones");
         }
         //  no denunciar propia imagen
-        if (imagen.usuario_id == usuarioId) {
+        if (publicacion.usuario_id == usuarioId) {
             req.session.mensaje = "No podés denunciar tu propia imagen";
             return res.redirect("/publicaciones");
         }
-
-        //  si ya está en revisión
-        if (imagen.estado === "en_revision") {
-            req.session.mensaje = "Esta imagen ya está en revisión";
-            return res.redirect("/publicaciones");
-        }
-
         //  evitar duplicadas
         const existente = await Denuncia.findOne({
             where: {
@@ -748,23 +749,31 @@ export const addDenuncia = async (req, res) => {
 
         // contar denuncias
         const total = await Denuncia.count({
-            where: { imagen_id: imagenId }
+            where: {
+                imagen_id: imagenId,
+                resuelta: false
+            }
         });
 
         // cambiar estado
-       if (total > 3) {
+        if (total > 3) {
 
-            imagen.estado = "en_revision";
-            req.session.mensaje ="La imagen pasó a revisión por múltiples denuncias";
+            publicacion.estado = "en_revision";
+
+            await publicacion.save();
+
+            req.session.mensaje =
+                "La publicación pasó a revisión por múltiples denuncias";
 
         } else {
 
             imagen.estado = "denunciada";
 
-            req.session.mensaje =`Denuncia registrada (${total}/4)`;
-        }
-        await imagen.save();
+            await imagen.save();
 
+            req.session.mensaje =
+                `Denuncia registrada (${total}/4)`;
+        }
         
 
         res.redirect("/publicaciones");
@@ -1036,14 +1045,14 @@ export const denunciarComentario = async (req, res) => {
             req.session.mensaje = "Comentario no encontrado";
             return res.redirect("/publicaciones");
         }
-
-     
         // No denunciar propio comentario
- 
+        if (comentario.usuario_id == usuarioId) {
+            req.session.mensaje = "No podés denunciar tu propio comentario";
+            return res.redirect("/publicaciones");
+        }
+
         const existente = await DenunciaComentario.findOne({
-
                 where: {
-
                     comentario_id:comentarioId,
                     usuario_id:usuarioId
                 }
@@ -1170,24 +1179,32 @@ export const deletePost = async (req, res) => {
 
             return res.redirect("/publicaciones");
         }
-        // BLOQUEAR SI HAY REVISIÓN
-        const enRevision =publicacion.Imagens.some(img =>img.estado ==="en_revision");
-
-        if (enRevision) {
-
-            req.session.mensaje ="No podés eliminar una publicación en revisión";
-
+        // BLOQUEAR SI esta denunciada o en revisión
+        const denunciada = publicacion.Imagens.some(
+            img =>
+                img.estado === "denunciada" ||
+                img.estado === "en_revision"
+        );
+        if (denunciada) {
+            req.session.mensaje ="No podés eliminar una publicación que tiene una imagen denunciada";
             return res.redirect(`/perfil/${usuarioId}`);
         }
+        // ELIMINAR PUBLICACIÓN
+
+        publicacion.estado = "eliminada";
+
+        await publicacion.save();
+
         // ELIMINAR IMÁGENES
+
         for (const img of publicacion.Imagens) {
 
-            img.estado ="eliminada";
+            img.estado = "eliminada";
 
             await img.save();
         }
 
-        req.session.mensaje ="Publicación eliminada correctamente";
+        req.session.mensaje = "Publicación eliminada correctamente";
 
         res.redirect(`/perfil/${usuarioId}`);
 
@@ -1238,15 +1255,31 @@ async (req, res) => {
         }
 
         // SOLO AUTOR
-
-        if ( publicacion.usuario_id != usuarioId) {
+        if (publicacion.usuario_id != usuarioId) {
             return res.redirect(`/perfil/${usuarioId}?error=No autorizado`);
         }
-        // BLOQUEAR REVISIÓN
-        const enRevision =publicacion.Imagens.some(img => img.estado === "en_revision");
 
-        if (enRevision) {
-            return res.redirect(`/perfil/${usuarioId}?error=No podés editar publicaciones en revisión`);
+        // BLOQUEAR PUBLICACIÓN EN REVISIÓN O ELIMINADA
+
+        if (
+            publicacion.estado === "en_revision" ||
+            publicacion.estado === "eliminada"
+        ) {
+            return res.redirect(
+                `/perfil/${usuarioId}?error=No podés editar esta publicación porque está en revisión o fue eliminada`
+            );
+        }
+
+        // BLOQUEAR SI TIENE UNA IMAGEN DENUNCIADA
+
+        const tieneDenuncia = publicacion.Imagens.some(
+            img =>
+                img.estado === "denunciada" ||
+                img.estado === "en_revision"
+        );
+
+        if (tieneDenuncia) {
+            return res.redirect(`/perfil/${usuarioId}?error=No podés editar una publicación que tiene una imagen denunciada`);
         }
         // TAGS STRING
         const tagsString =publicacion.Tags.map(t => t.nombre).join(", ");
@@ -1324,14 +1357,32 @@ export const editPost = async (req, res) => {
             return res.redirect(`/perfil/${usuarioId}?error=Publicación no encontrada`);
         }
         // SOLO AUTOR
+
         if (publicacion.usuario_id != usuarioId) {
             return res.redirect(`/perfil/${usuarioId}?error=No autorizado`);
         }
-        // BLOQUEAR REVISIÓN
-        const enRevision =publicacion.Imagens.some(img => img.estado === "en_revision");
 
-        if (enRevision) {
-            return res.redirect(`/perfil/${usuarioId}?error=No podés editar publicaciones en revisión`);
+        // BLOQUEAR PUBLICACIÓN EN REVISIÓN O ELIMINADA
+
+        if (
+            publicacion.estado === "en_revision" ||
+            publicacion.estado === "eliminada"
+        ) {
+            return res.redirect(
+                `/perfil/${usuarioId}?error=No podés editar esta publicación porque está en revisión o fue eliminada`
+            );
+        }
+
+        // BLOQUEAR SI TIENE UNA IMAGEN DENUNCIADA
+
+        const denunciada = publicacion.Imagens.some(
+            img =>
+                img.estado === "denunciada" ||
+                img.estado === "en_revision"
+        );
+
+        if (denunciada) {
+            return res.redirect(`/perfil/${usuarioId}?error=No podés editar una publicación que tiene una imagen denunciada`);
         }
         // ACTUALIZAR
         publicacion.titulo =titulo;
