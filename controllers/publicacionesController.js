@@ -399,36 +399,7 @@ export const showPosts = async (req, res) => {
     }
 };
 
-// Mostrar formulario
-export const showAddImage = (req, res) => {
-    const publicacionId = req.params.id;
-    res.render("pages/addImage", { publicacionId });
-};
 
-// Agregar imagen
-export const addImage = async (req, res) => {
-    const { url, licencia, watermark } = req.body;
-    const publicacionId = req.params.id;
-
-    try {
-        await Imagen.create({
-            url,
-            licencia,
-            watermark,
-            publicacion_id: publicacionId
-        });
-
-        res.redirect("/publicaciones?mensaje=Imagen agregada correctamente");
-
-    } catch (error) {
-        console.error(error);
-        res.status(500).render("pages/error",{
-        codigo: "500",
-        mensaje:"Error al guardar imagen",
-        descripcion:"Intentá nuevamente más tarde."
-    });
-    }
-};
 //comentarios
 
 export const addComment = async (req, res) => {

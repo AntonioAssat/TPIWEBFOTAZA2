@@ -3,8 +3,6 @@ import {
     showCreatePost, 
     createPost,
     showPosts,
-    showAddImage, 
-    addImage,
     addComment,
     addRating,
     addDenuncia,
@@ -33,8 +31,6 @@ router.post(
     createPost
 );
 
-router.get("/publicaciones/:id/imagen", isAuthenticated, showAddImage);
-router.post("/publicaciones/:id/imagen", isAuthenticated, addImage);
 
 //comentarios
 router.post("/imagenes/:id/comentario", isAuthenticated, addComment);
