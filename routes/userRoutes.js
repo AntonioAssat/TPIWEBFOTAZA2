@@ -31,8 +31,8 @@ router.get("/perfil/:id", isAuthenticated, showPerfil);
 router.get("/perfil/:id/editar", isAuthenticated, isOwner, editPerfilForm);
 router.post(
   "/perfil/:id/editar",
-  isOwner,
   isAuthenticated,
+  isOwner,
   updatePerfil
 );
 

@@ -181,6 +181,7 @@ export const loginUser = async (req, res) => {
             id: usuario.id,
             username: usuario.username,
             rol: usuario.rol,
+            avatar: usuario.avatar
         };
 
         req.session.save((err) => {
@@ -588,14 +589,14 @@ export const followUser = async (req, res) => {
                 seguido_id: seguidoId,
                 seguidor_id: seguidorId
             });
+        
+            await Notificacion.create({
+                tipo: "follow",
+                mensaje: "comenzó a seguirte",
+                usuario_id: seguidoId,
+                usuario_accion_id: seguidorId
+            });
         }
-        await Notificacion.create({
-            tipo: "follow",
-            mensaje: "comenzó a seguirte",
-            usuario_id: seguidoId,
-            usuario_accion_id: seguidorId
-        });
-
         res.redirect(`/perfil/${seguidoId}`);
 
     } catch (error) {
