@@ -105,6 +105,7 @@ html
                   select.form-select(
                     name="licencia"
                     id="licencia"
+                    required
                   )
 
                     option(value="publica")
@@ -268,7 +269,9 @@ html
                     "watermark"
                   ).value;
 
+                const licencia = document.getElementById("licencia").value;
                 if (
+                  licencia === "copyright" &&
                   watermark.trim() !== ""
                 ) {
 
