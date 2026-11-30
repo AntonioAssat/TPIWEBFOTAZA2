@@ -8,10 +8,7 @@ import {
 }
 from "../controllers/coleccionesController.js";
 
-import {
-    isAuthenticated
-}
-from "../middlewares/auth.js";
+import {isAuthenticated} from "../middlewares/auth.js";
 
 const router = express.Router();
 
@@ -20,7 +17,6 @@ router.get(
     "/colecciones",
     isAuthenticated,
     showColecciones,
-    guardarPublicacion
 );
 
 router.get(
